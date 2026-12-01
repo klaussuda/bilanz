@@ -371,3 +371,4 @@ body[data-bereich=aktien] .btn.danger{color:var(--u-verk);border-color:var(--u-v
 .scr .ht.na{background:none;color:var(--mut)}
 code{font:13px ui-monospace,Consolas,monospace;background:var(--sur);padding:1px 5px;border-radius:5px;word-break:break-all}
 span.bar{display:block}
+.fmtk{margin-left:auto}

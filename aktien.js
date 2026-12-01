@@ -432,7 +432,7 @@ ${vorschl.length ? `<div class="chips" style="margin-top:10px">${vorschl.map(a =
 <h2>2. JSON einfügen</h2>
 <textarea id="aqJ" class="in ta" rows="8" placeholder='{"format": "aktienanalyse-v3", ...} oder eine Liste [ {...}, {...} ]' aria-label="JSON der Analyse" spellcheck="false"></textarea>
 <div class="btns" style="margin-top:10px"><button class="btn acc grow" data-akt="pruefen">Prüfen und Vorschau</button><button class="btn ghost" data-akt="datei">Datei laden</button></div>
-<details class="fmt"><summary><b>So muss das JSON aussehen</b> <span class="read">Feldnamen und Regeln</span></summary>
+<details class="fmt"><summary><b>So muss das JSON aussehen</b> <span class="read">Feldnamen und Regeln</span><button class="btn sm ghost fmtk" data-akt="format">Kopieren</button></summary>
 <ul class="hinw" style="margin:10px 0">${REGELN.map(x => `<li>${E(x)}</li>`).join('')}</ul>
 <pre class="rep">${E(VORLAGE)}</pre>
 <div class="btns" style="margin-top:8px"><button class="btn sm ghost" data-akt="vorlage">Vorlage kopieren</button></div>
@@ -536,6 +536,7 @@ const ACT = {
   pruefen: () => { const t = document.getElementById('aqJ'); importText = t ? t.value : importText; vorschau(importText); },
   datei: () => dateiLaden(),
   vorlage: () => kopiere(VORLAGE, 'Vorlage'),
+  format: () => kopiere('Import-Format der Bilanz-App (aktienanalyse-v3)\n\nRegeln:\n' + REGELN.map(x => '- ' + x).join('\n') + '\n\nVorlage:\n' + VORLAGE, 'Format'),
   del: b => {
     const S = api.S, a = S.aktien.find(x => x.id === b.dataset.id);
     if (!a) return;
