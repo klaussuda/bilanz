@@ -348,3 +348,26 @@ body[data-bereich=aktien] .btn.danger{color:var(--u-verk);border-color:var(--u-v
 .dumb{max-width:440px}
 .fmt{background:var(--sur);border-radius:14px;padding:10px 14px;margin-top:14px}.fmt>summary{cursor:pointer;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.fmt .rep{background:var(--bg)}
 .grab{position:relative}.grab::before{content:"";position:absolute;inset:-14px -70px}
+/* ---------- Aktien: Depot, Sparpläne, Logbuch, Screening ---------- */
+.dsplit{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:center}
+@media(max-width:420px){.dsplit{grid-template-columns:120px minmax(0,1fr)}}
+.dring{width:100%;height:auto;display:block}
+.dsplit .nm{font-weight:600}
+.dp .dps{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));font-size:13px;color:var(--mut)}
+.dp .dps b{color:var(--ink);font-variant-numeric:tabular-nums}
+.dpq{grid-column:1/-1}
+.spc .chead b{font-size:17px}
+.lbk{margin-top:12px}
+.lbv{width:100%;max-width:520px;height:auto;display:block}
+.lbt{display:grid;gap:2px;margin-top:8px}
+.lbr{display:grid;gap:3px;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:9px 2px;color:var(--ink);width:100%}
+.lbr:hover{background:var(--bg)}
+.lbc{display:flex;flex-wrap:wrap;gap:2px 14px}
+.scrw{overflow-x:auto;margin-top:6px;border-radius:14px;border:1px solid var(--line)}
+.scr{border-collapse:collapse;width:100%;font-size:14px;min-width:760px}
+.scr th,.scr td{padding:7px 8px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+.scr th{font-size:12px;color:var(--mut);font-weight:700;background:var(--sur)}
+.scr .ht{text-align:center;font-weight:700;font-variant-numeric:tabular-nums;background:hsl(var(--h) 70% 45% / .32);min-width:2.6em}
+.scr .ht.na{background:none;color:var(--mut)}
+code{font:13px ui-monospace,Consolas,monospace;background:var(--sur);padding:1px 5px;border-radius:5px;word-break:break-all}
+span.bar{display:block}

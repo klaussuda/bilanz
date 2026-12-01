@@ -115,7 +115,7 @@ const nextOf=(r,d)=>r.freq==='w'?addD(d,7):addMA(d,r.freq==='y'?12:1,r.day);
 
 /* ---------- lookups ---------- */
 const catOf=id=>S.cats.find(c=>c.id===id)||{id,name:'Ohne Kategorie',color:'#868e96',type:'out',budget:0};
-const goalOf=id=>S.goals.find(g=>g.id===id)||{id,name:'Gelöschtes Ziel',color:'#868e96',target:0};
+const goalOf=id=>{if(isSp(id)){const p=SP().find(x=>'sp-'+x.id===id);return{id,name:p?'Sparplan '+(p.wp||''):'Sparplan (gelöscht)',color:'#3b5bdb',target:0}}return S.goals.find(g=>g.id===id)||{id,name:'Gelöschtes Ziel',color:'#868e96',target:0}};
 const accOf=id=>S.accs.find(a=>a.id===id)||{id,name:'–',start:0};
 const byNew=(a,b)=>b.d.localeCompare(a.d)||((b.ts||0)-(a.ts||0));
 function sums(r){let i=0,o=0,s=0;for(const t of S.tx){if(!inR(t,r))continue;if(t.t==='in')i+=t.a;else if(t.t==='out')o+=t.a;else s+=t.a}return{i,o,s,bal:i-o-s}}
@@ -136,8 +136,13 @@ const hasB=c=>c.type==='out'&&((c.bpct||0)>0||(c.budget||0)>0);
 const bOf=(c,r)=>(c.bpct||0)>0?Math.round(incBase(r)*c.bpct/100):(c.budget||0);
 function resOf(g,r){if(!g.rmode||g.rmode==='none'||!(g.rval>0))return 0;if(goalSaved(g.id)>=g.target&&g.target>0)return 0;return g.rmode==='pct'?Math.round(incBase(r)*g.rval/100):g.rval}
 function depIn(g,r){let v=0;for(const t of S.tx)if(t.t==='save'&&t.g===g.id&&inR(t,r))v+=t.a;return v}
-function openRes(r){let o=0;for(const g of S.goals){const rv=resOf(g,r);if(rv>0)o+=Math.max(0,rv-Math.max(0,depIn(g,r)))}return o}
-function planned(r){let p=0;for(const c of S.cats)if(hasB(c))p+=bOf(c,r);for(const g of S.goals)p+=resOf(g,r);return p}
+/* Sparpläne (Aktien-Bereich): jede Rate ist eine Rücklage wie bei Sparzielen. Einzahlung = Buchung „save“ mit g:'sp-<id>' */
+const SP=()=>Array.isArray(S.sparplaene)?S.sparplaene:[];
+const isSp=g=>typeof g==='string'&&g.startsWith('sp-');
+function spRate(p,r){if(!p||p.on===false)return 0;if(p.start&&p.start>=r.to)return 0;const w=+p.wert||0;if(!(w>0))return 0;return p.modus==='pct'?Math.round(incBase(r)*Math.min(100,w)/100):Math.round(w)}
+function spDep(p,r){let v=0;for(const t of S.tx)if(t.t==='save'&&t.g==='sp-'+p.id&&inR(t,r))v+=t.a;return v}
+function openRes(r){let o=0;for(const g of S.goals){const rv=resOf(g,r);if(rv>0)o+=Math.max(0,rv-Math.max(0,depIn(g,r)))}for(const p of SP()){const rv=spRate(p,r);if(rv>0)o+=Math.max(0,rv-Math.max(0,spDep(p,r)))}return o}
+function planned(r){let p=0;for(const c of S.cats)if(hasB(c))p+=bOf(c,r);for(const g of S.goals)p+=resOf(g,r);for(const x of SP())p+=spRate(x,r);return p}
 const parsePct=v=>{const x=parseFloat(String(v||'').replace(',','.'));return isFinite(x)?Math.round(x*10)/10:NaN};
 function budgetBar(q,col){if(q<=1)return`<span class="bar${q>=.8?' warn':''}" style="--c:${col}"><i style="width:${(q*100).toFixed(1)}%"></i></span>`;const m=(100/q).toFixed(1);return`<span class="bar over" style="--c:${col}"><i style="width:100%;background:linear-gradient(90deg,${col} 0 ${m}%,var(--acc) ${m}% 100%)"></i><b class="mk" style="left:${m}%"></b></span>`}
 const accBal=a=>{let b=a.start||0;for(const t of S.tx)if(t.acc===a.id){if(t.t==='in')b+=t.a;else if(t.t==='out')b-=t.a}return b};
@@ -216,7 +221,7 @@ const spent=cum[tIdx]||0,avg=spent/(tIdx+1),pEnd=pcum[pdays-1]||0,K=pEnd>0?Math.
 const showFc=isCur&&tIdx<days-1&&(pEnd>0||tIdx>=6);CTX.cum={days,cur:cum,prev:pcum,prevEnd:pcum[pdays-1]||0,tIdx,fc:showFc?fc:0,inc:s.i,isCur:showFc,m:mo};
 const vs='ggü. '+MON[pd(p.from).getMonth()];const left=days-tIdx;
 const top=catList(catSums(r))[0];
-const budg=S.cats.filter(hasB),cs=catSums(r),resv=S.goals.filter(g=>resOf(g,r)>0),oRes=openRes(r),avail=s.bal-oRes,base=incBase(r),pl=planned(r),usesPct=S.cats.some(c=>hasB(c)&&c.bpct>0)||S.goals.some(g=>g.rmode==='pct'&&g.rval>0);
+const budg=S.cats.filter(hasB),cs=catSums(r),resv=S.goals.filter(g=>resOf(g,r)>0),spv=SP().filter(p=>spRate(p,r)>0),oRes=openRes(r),avail=s.bal-oRes,base=incBase(r),pl=planned(r),usesPct=S.cats.some(c=>hasB(c)&&c.bpct>0)||S.goals.some(g=>g.rmode==='pct'&&g.rval>0);
 const goals=S.goals.slice(0,6);
 const up=S.rules.filter(x=>x.on&&x.next<=addD(today(),14)).sort((a,b)=>a.next.localeCompare(b.next)).slice(0,4);
 const last=S.tx.filter(t=>t.d<=today()).sort(byNew).slice(0,6);
@@ -230,7 +235,7 @@ return`${demoBan}${bkBan}<div class="cols"><div class="col"><section class="hero
 <div class="tri"><div><span>Ø pro Tag</span><b>${eur(avg)}</b></div><div><span>Sparquote</span><b>${s.i?PC(s.s/s.i):'–'}</b></div><div>${isCur?`<span>Noch pro Tag</span><b>${eur(Math.max(0,avail)/left)}</b>`:`<span>Größter Posten</span><b>${top?esc(top.name):'–'}</b>`}</div></div></div><div class="col">
 <h2>Budgets <small>${budg.length?eur(budg.reduce((a,c)=>a+(cs[c.id]||0),0))+' von '+eur(budg.reduce((a,c)=>a+bOf(c,r),0)):''}</small></h2>
 ${usesPct||pl>base?`<p class="read" style="margin:-4px 0 14px">Grundlage: ${BASEL[prefs().base]} · ${eur(base)}${pl>0?` · verplant <span class="${pl>base?'bd':''}">${eur(pl)} (${base?PC(pl/base):'–'})</span>`:''}</p>`:''}
-${budg.length||resv.length?`<div class="rows">${budg.map(c=>{const b=bOf(c,r),v=cs[c.id]||0,q=b?v/b:(v?2:0),col=safeC(c.color);return`<button class="rb" data-act="catedit" data-id="${esc(c.id)}"><span class="nm"><span class="dot" style="--c:${col}"></span>${esc(c.name)}${c.bpct>0?`<span class="pct">${String(c.bpct).replace('.',',')} %</span>`:''}</span><span class="vl${q>1?' bd':''}">${eur(v)} <span style="color:var(--mut);font-weight:400">/ ${eur0(b)}</span></span>${budgetBar(q,col)}<span class="sub">${q>1?`<span class="bd">${eur(v-b)} über dem Budget (${PC(q)})</span>`:'Noch '+eur(b-v)+(isCur?' · '+eur((b-v)/left)+' pro Tag':'')}</span></button>`}).join('')}${resv.map(g=>{const rv=resOf(g,r),dp=Math.max(0,depIn(g,r)),q=rv?dp/rv:0,col=safeC(g.color);return`<button class="rb" data-act="gdep" data-id="${esc(g.id)}" data-amt="${Math.max(0,rv-dp)}"><span class="nm"><span class="dot" style="--c:${col};border-radius:3px"></span>${esc(g.name)}<span class="pct">Rücklage${g.rmode==='pct'?' '+String(g.rval).replace('.',',')+' %':''}</span></span><span class="vl">${eur(dp)} <span style="color:var(--mut);font-weight:400">/ ${eur0(rv)}</span></span><span class="bar" style="--c:${col}"><i style="width:${Math.min(100,q*100).toFixed(1)}%"></i></span><span class="sub">${q>=1?'Für diesen Monat zurückgelegt':'Noch '+eur(rv-dp)+' zurücklegen · tippen zum Einzahlen'}</span></button>`}).join('')}</div>`:`<div class="empty">Noch keine Budgets. Tippe unter Einstellungen › Kategorien auf eine Kategorie und leg ein Monatslimit fest – als Betrag oder in % deines Einkommens.</div>`}
+${budg.length||resv.length||spv.length?`<div class="rows">${budg.map(c=>{const b=bOf(c,r),v=cs[c.id]||0,q=b?v/b:(v?2:0),col=safeC(c.color);return`<button class="rb" data-act="catedit" data-id="${esc(c.id)}"><span class="nm"><span class="dot" style="--c:${col}"></span>${esc(c.name)}${c.bpct>0?`<span class="pct">${String(c.bpct).replace('.',',')} %</span>`:''}</span><span class="vl${q>1?' bd':''}">${eur(v)} <span style="color:var(--mut);font-weight:400">/ ${eur0(b)}</span></span>${budgetBar(q,col)}<span class="sub">${q>1?`<span class="bd">${eur(v-b)} über dem Budget (${PC(q)})</span>`:'Noch '+eur(b-v)+(isCur?' · '+eur((b-v)/left)+' pro Tag':'')}</span></button>`}).join('')}${resv.map(g=>{const rv=resOf(g,r),dp=Math.max(0,depIn(g,r)),q=rv?dp/rv:0,col=safeC(g.color);return`<button class="rb" data-act="gdep" data-id="${esc(g.id)}" data-amt="${Math.max(0,rv-dp)}"><span class="nm"><span class="dot" style="--c:${col};border-radius:3px"></span>${esc(g.name)}<span class="pct">Rücklage${g.rmode==='pct'?' '+String(g.rval).replace('.',',')+' %':''}</span></span><span class="vl">${eur(dp)} <span style="color:var(--mut);font-weight:400">/ ${eur0(rv)}</span></span><span class="bar" style="--c:${col}"><i style="width:${Math.min(100,q*100).toFixed(1)}%"></i></span><span class="sub">${q>=1?'Für diesen Monat zurückgelegt':'Noch '+eur(rv-dp)+' zurücklegen · tippen zum Einzahlen'}</span></button>`}).join('')}${spv.map(p=>{const rv=spRate(p,r),dp=Math.max(0,spDep(p,r)),q=rv?dp/rv:0;return`<button class="rb" data-akt="spdep" data-id="${esc(p.id)}"><span class="nm"><span class="dot" style="--c:var(--aktien);border-radius:3px"></span>${esc(p.wp||'Sparplan')}<span class="pct">Sparplan${p.modus==='pct'?' '+String(p.wert).replace('.',',')+' %':''}</span></span><span class="vl">${eur(dp)} <span style="color:var(--mut);font-weight:400">/ ${eur0(rv)}</span></span><span class="bar" style="--c:var(--aktien)"><i style="width:${Math.min(100,q*100).toFixed(1)}%"></i></span><span class="sub">${q>=1?'Für diesen Monat eingezahlt':'Noch '+eur(rv-dp)+' · Ausführung am '+(+p.tag||1)+'. · tippen zum Einzahlen'}</span></button>`}).join('')}</div>`:`<div class="empty">Noch keine Budgets. Tippe unter Einstellungen › Kategorien auf eine Kategorie und leg ein Monatslimit fest – als Betrag oder in % deines Einkommens.</div>`}
 <h2>Sparziele <button class="btn sm ghost" data-act="tab" data-tab="goals">Alle</button></h2>
 ${goals.length?`<div class="hs">${goals.map(g=>{const gi=goalInfo(g);return`<button class="gmini" data-act="tab" data-tab="goals">${ring(gi.p,g.color,56)}<span><b>${esc(g.name)}</b><small>${eur0(gi.saved)} von ${eur0(g.target)} · ${PC(gi.p)}</small><small>${gi.rest<=0?'Erreicht':gi.perM!=null&&gi.ml>0?eur0(gi.perM)+' pro Monat nötig':'Noch '+eur0(gi.rest)}</small></span></button>`}).join('')}</div>`:`<div class="empty">Noch kein Sparziel. <button class="btn sm acc" data-act="gnew" style="margin-top:10px">Ziel anlegen</button></div>`}
 ${up.length?`<h2>Demnächst</h2><div class="rows">${up.map(x=>`<button class="rb" data-act="ruleedit" data-id="${esc(x.id)}"><span class="nm">${esc(x.tpl.n||catOf(x.tpl.c).name)}</span><span class="vl">${x.tpl.t==='in'?'+':x.tpl.t==='save'?'→ ':'−'}${eur(x.tpl.a)}</span><span class="sub">${x.next===today()?'Heute':fDay(x.next)} · ${{w:'wöchentlich',m:'monatlich',y:'jährlich'}[x.freq]}</span></button>`).join('')}</div>`:''}
@@ -241,7 +246,7 @@ const AKT=window.BilanzAktien||null;
 // Stand vor dem Datum e (exklusiv): Kontostände (wie accBal) und Geld in Sparzielen, in Cent
 function wealthBefore(e){const ids=new Set(S.accs.map(a=>a.id));let k=0,sp=0;for(const a of S.accs)k+=a.start||0;
 // Einzahlung ins Sparziel = Geld verlässt das Konto (Entnahme: negativer Betrag, fließt zurück) – so zählt jeder Euro genau einmal
-for(const t of S.tx){if(t.d>=e)continue;if(t.t==='save'){sp+=t.a;if(ids.has(t.acc))k-=t.a}else if(ids.has(t.acc)){if(t.t==='in')k+=t.a;else if(t.t==='out')k-=t.a}}return{k,sp}}
+for(const t of S.tx){if(t.d>=e)continue;if(t.t==='save'){if(!isSp(t.g))sp+=t.a;if(ids.has(t.acc))k-=t.a}else if(ids.has(t.acc)){if(t.t==='in')k+=t.a;else if(t.t==='out')k-=t.a}}return{k,sp}}
 const depotAm=e=>{try{return AKT?Math.round(AKT.depotWertAm(e)||0):0}catch(x){return 0}};
 function vStart(){
 const r=range('m',0),s=sums(r),oRes=openRes(r),avail=s.bal-oRes,mo=pd(r.from).getMonth();
@@ -311,7 +316,7 @@ if(st.kind==='y'&&ui.sel.flow==null&&r.off===0)ui.sel.flow=pd(today()).getMonth(
 drawBars($('#flow'),fg,'flow',$('#flRead'),g=>g.s?g.full+': +'+eur0(g.s.i)+' / −'+eur0(g.s.o)+' / → '+eur0(g.s.s):g.full+': '+eur(g.vals[0].v))}
 
 function vGoals(){
-const T=pd(today());let total=0;for(const t of S.tx)if(t.t==='save')total+=t.a;
+const T=pd(today());let total=0;for(const t of S.tx)if(t.t==='save'&&!isSp(t.g))total+=t.a;
 const waiting=S.wish.filter(w=>w.status==='wait').sort((a,b)=>a.added.localeCompare(b.added)),skipped=S.wish.filter(w=>w.status==='skip');
 return`<section class="hero"><div class="lab">Insgesamt zurückgelegt</div><div class="big${bigC(total)}" style="color:var(--sav)" data-n="${total}">${eur(total)}</div></section>
 <section class="card"><div class="chead"><b>Gespart über 12 Monate</b><span class="read" id="savRead"></span></div><div class="fig" id="sav" style="min-height:180px"><svg role="img" aria-label="Gesparter Betrag über die Zeit"></svg></div></section>
@@ -325,7 +330,7 @@ return`<div class="gcard"><div class="gring">${ring(gi.p,g.color,96)}<span>${Mat
 <form id="wform" class="grid2" style="grid-template-columns:minmax(0,1fr) 7.5em auto"><input id="wn" class="in" placeholder="Was willst du kaufen?" maxlength="60" aria-label="Wunsch"><input id="wp" class="in" inputmode="decimal" placeholder="Preis" aria-label="Preis in Euro"><button class="btn" type="submit">Merken</button></form>
 <div>${waiting.length?waiting.map(w=>{const left=WAIT-dBetween(w.added,today());return`<div class="wish"><span><b>${esc(w.name)}</b><br><small style="color:var(--mut)">${left>0?'Bedenkzeit: noch '+left+(left===1?' Tag':' Tage'):'Bedenkzeit vorbei – willst du es immer noch?'}</small></span><span class="vl">${eur(w.price)}</span><div class="btns"><button class="btn sm ${left>0?'ghost':''}" data-act="wbuy" data-id="${esc(w.id)}">Gekauft</button><button class="btn sm ghost" data-act="wskip" data-id="${esc(w.id)}">Verzichtet</button><button class="btn sm ghost" data-act="wdel" data-id="${esc(w.id)}" aria-label="Entfernen">Entfernen</button></div></div>`}).join(''):'<div class="empty" style="margin-top:12px">Schreib Spontankäufe erst hier auf. Nach '+WAIT+' Tagen entscheidest du, ob du sie wirklich willst.</div>'}</div>
 ${skipped.length?`<p class="read" style="margin-top:12px">Durch Verzicht nicht ausgegeben: <b style="color:var(--ink)">${eur(skipped.reduce((a,w)=>a+w.price,0))}</b> (${skipped.length} ${skipped.length===1?'Wunsch':'Wünsche'})</p>`:''}`}
-function afterGoals(){const T=pd(today());const vals=[],labels=[],full=[];for(let i=11;i>=0;i--){const e=ds(new Date(T.getFullYear(),T.getMonth()-i+1,1));let v=0;for(const t of S.tx)if(t.t==='save'&&t.d<e)v+=t.a;vals.push(Math.max(0,v));const m=new Date(T.getFullYear(),T.getMonth()-i,1);labels.push(MON[m.getMonth()]);full.push(MONL[m.getMonth()]+' '+m.getFullYear())}
+function afterGoals(){const T=pd(today());const vals=[],labels=[],full=[];for(let i=11;i>=0;i--){const e=ds(new Date(T.getFullYear(),T.getMonth()-i+1,1));let v=0;for(const t of S.tx)if(t.t==='save'&&!isSp(t.g)&&t.d<e)v+=t.a;vals.push(Math.max(0,v));const m=new Date(T.getFullYear(),T.getMonth()-i,1);labels.push(MON[m.getMonth()]);full.push(MONL[m.getMonth()]+' '+m.getFullYear())}
 drawArea($('#sav'),vals,labels,'var(--sav)',$('#savRead'),i=>'Ende '+full[i]+': '+eur(vals[i])+(i>0?' ('+(vals[i]-vals[i-1]>=0?'+':'−')+eur(Math.abs(vals[i]-vals[i-1]))+')':''));
 $('#wform').onsubmit=e=>{e.preventDefault();const n=$('#wn').value.trim(),p=parseAmt($('#wp').value);if(!n){$('#wn').focus();return}if(!(p>0)){$('#wp').classList.add('err');setTimeout(()=>$('#wp')&&$('#wp').classList.remove('err'),400);$('#wp').focus();return}S.wish.push({id:uid(),name:n,price:p,added:today(),status:'wait'});commit(['meta']);toast('Auf die Wunschliste gesetzt')}}
 
@@ -496,7 +501,7 @@ root.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{f.g=b.dataset.g;root
 if($('#fng',root))$('#fng',root).onclick=()=>openGoal();
 const fa=$('#fa',root);fa.onkeydown=e=>{if(e.key==='Enter')$('#fsave',root).click()};
 if(!ed&&!a0)setTimeout(()=>{try{fa.focus({preventScroll:true})}catch(e){}},280);
-$('#fsave',root).onclick=()=>{const a=parseAmt(fa.value);if(!(a>0))return bad(fa);const d=$('#fd',root).value||today();if(f.t==='save'&&!S.goals.find(g=>g.id===f.g))return toast('Wähle zuerst ein Sparziel');
+$('#fsave',root).onclick=()=>{const a=parseAmt(fa.value);if(!(a>0))return bad(fa);const d=$('#fd',root).value||today();if(f.t==='save'&&!isSp(f.g)&&!S.goals.find(g=>g.id===f.g))return toast('Wähle zuerst ein Sparziel');
 const x={t:f.t,a:f.t==='save'?a*f.dir:a,d,c:f.t==='save'?null:f.c,g:f.t==='save'?f.g:null,acc:$('#facc',root).value,n:$('#fn',root).value.trim()};const keys=[mk(d)];
 if(ed){keys.push(mk(ed.d));Object.assign(ed,x);delete ed.demo}else{const t={id:uid(),ts:Date.now(),...x};const rep=$('#frep',root).value;if(rep){const r={id:uid(),tpl:{t:x.t,a:x.a,c:x.c,g:x.g,acc:x.acc,n:x.n},freq:rep,day:pd(d).getDate(),next:'',on:true};r.next=nextOf(r,d);t.rid=r.id;S.rules.push(r);keys.push('meta')}S.tx.push(t)}
 closeSheet();opt.onSaved&&opt.onSaved();if(opt.onSaved)keys.push('meta');runRules();commit(keys);
@@ -662,7 +667,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 /* Schnittstelle für aktien.js: nur Hilfen und Zugriff auf den gemeinsamen Zustand, kein eigener Speicher */
 if(AKT&&AKT.init)AKT.init(Object.freeze({$,esc,eur,eur0,PC,pad,ds,pd,addD,today,fDE,fDay,MON,MONL,uid,safeC,COLORS,
 get S(){return S},get param(){return ui.param||''},get pristine(){return pristine},commit:()=>commit(),persist:()=>persist(),render:()=>render(),setTab,
-openSheet,closeSheet,toast,confirmBox,bad,saveFile,MiniPDF,ring,watch,drawArea,range,sums,incBase,uiPref,setUiPref,
+openSheet,closeSheet,toast,confirmBox,bad,saveFile,MiniPDF,ring,watch,drawArea,range,sums,incBase,uiPref,setUiPref,spRate,spDep,inR,accBal,runRules:()=>runRules(),
 get animNext(){return animNext},set animNext(v){animNext=v},chev}));
 boot();
 }

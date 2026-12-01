@@ -284,7 +284,9 @@ function ausstieg(a, r) {
   return `<div class="rows" style="gap:12px">
 <div class="ausz"><b>Trend-Ausstieg</b><span>Wochenschluss unter <b>${E(preis(au.trend_ausstieg, w))}</b> (200-Tage-Linie − 2 %) → verkaufen</span><span class="${ausg ? 'kalt' : 'gd'}">${ausg ? 'Ausgelöst' : 'Nicht ausgelöst'}</span></div>
 <div class="ausz"><b>Teilgewinn</b><span>Über <b>${E(preis(au.teilgewinn_ab, w))}</b> (1,3 × 200-Tage-Linie) ⅓ verkaufen</span><span class="${tg ? 'kalt' : ''}">${tg ? 'Erreicht' : 'Nicht erreicht'}</span></div>
-<div class="ausz"><b>Nachzieh-Stopp</b><span>Höchster Schlusskurs seit Kauf − 3 ATR. Vom aktuellen Kurs aus: <b>${E(preis(au.nachzieh_stopp, w))}</b>. Mit Kaufdatum im Depot rechnet die App ihn genau.</span><span></span></div>
+${(() => { const P = (BA.positionenVon ? BA.positionenVon(a.id) : []).filter(x => x.status && x.status.stopp != null);
+  if (!P.length) return `<div class="ausz"><b>Nachzieh-Stopp</b><span>Höchster Schlusskurs seit Kauf − 3 ATR. Vom aktuellen Kurs aus: <b>${E(preis(au.nachzieh_stopp, w))}</b>. Trag die Position im Depot ein, dann rechnet die App ab deinem Kaufdatum.</span><span></span></div>`;
+  return P.map(x => `<div class="ausz"><b>Nachzieh-Stopp</b><span>Deine Position vom ${E(api().fDE(x.p.kaufdatum))}: höchster Schlusskurs seit Kauf ${E(preis(x.status.hoch, w))} − 3 ATR = <b>${E(preis(x.status.stopp, w))}</b>${x.status.kurzeReihe ? ' (Tageskurse erst ab ' + E(api().fDE(r.tk[0][0])) + ')' : ''}</span><span class="${x.status.stoppAus ? 'kalt' : 'gd'}">${x.status.stoppAus ? 'Unterschritten' : 'Nicht ausgelöst'}</span></div>`).join(''); })()}
 ${e.etf ? '' : `<div class="ausz"><b>Fundamental</b><span>F < 45, These widerlegt oder Kurs dauerhaft über dem Bullen-Kursziel${wid ? ' · Widerlegungs-Auslöser siehe unten' : ''}</span><span class="${fund.length ? 'kalt' : 'gd'}">${fund.length ? E(fund.join(', ')) : 'Kein Grund erkennbar'}</span></div>`}
 </div>
 <div class="${ausg ? 'warnb' : 'card'}" style="margin-top:12px"><b>Hinweis für Bestandshalter:</b> ${ausg ? `Der Trend-Ausstieg ist <b>ausgelöst</b>. Regel: ${e.etf ? 'verkaufen' : e.F >= 60 ? 'F ≥ 60 → Position halbieren' : 'F < 60 → ganz verkaufen'}; erst wieder aufstocken, wenn der Trendwende-Trigger auslöst.` : 'Der Trend-Ausstieg ist nicht ausgelöst – Bestand halten, Stopp nachziehen.'}</div>`;
@@ -353,7 +355,7 @@ function posRechnen(a, r) {
   const nRisk = Math.floor(0.01 * dep / risiko), maxG = 0.10 * t.exposure, nMax = Math.floor(dep * maxG / ein);
   let n = Math.min(nRisk, nMax), gr = [];
   gr.push('1 % Risiko: ' + nRisk + ' Stück'); gr.push('Höchstgewicht ' + pz(maxG, 1) + ': ' + nMax + ' Stück');
-  if (spek) { const nS = Math.floor(dep * 0.10 / ein); n = Math.min(n, nS); gr.push('Spekulationstopf ≤ 10 %: ' + nS + ' Stück (zusammen mit anderen Spekulationen)'); }
+  if (spek) { const belegt = BA.depotSpekWert ? BA.depotSpekWert() : 0, nS = Math.max(0, Math.floor((dep * 0.10 - belegt) / ein)); n = Math.min(n, nS); gr.push('Spekulationstopf ≤ 10 %' + (belegt > 0 ? ' (schon ' + A_eur(belegt) + ' belegt)' : '') + ': ' + nS + ' Stück'); }
   if (e.F != null && e.F < 45) { n = Math.floor(n / 2); gr.push('F < 45: halbe Größe'); }
   const order = n * ein, feeP = order > 0 && fee >= 0 ? fee / order : null;
   out.innerHTML = `<div class="chead"><b>${n > 0 ? n + ' Stück' : 'Keine Position'}</b><b>${n > 0 ? A_eur(order) : ''}</b></div>
