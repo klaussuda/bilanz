@@ -1,8 +1,8 @@
 /* Service Worker: speichert die App-Dateien auf dem Gerät, damit sie offline startet.
    Er lädt nur Dateien dieser App selbst – keine fremden Adressen.
    WICHTIG: Bei jeder Änderung an den App-Dateien die Versionsnummer unten erhöhen. */
-const VERSION = 'bilanz-v6';
-const FILES = ['./', './index.html', './style.css', './app.js', './aktien-kern.js', './aktien.js', './manifest.webmanifest',
+const VERSION = 'bilanz-v13';
+const FILES = ['./', './index.html', './style.css', './app.js', './aktien-kern.js', './aktien.js', './aktien-detail.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

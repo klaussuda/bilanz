@@ -179,9 +179,9 @@ function pruefeEingabe(o, nr) {
   d.qualitative_warnsignale = liste(o.qualitative_warnsignale, 20, 300, 'qualitative_warnsignale');
   d.ereignisse = Array.isArray(o.ereignisse) ? o.ereignisse.filter(isObj).slice(0, 30).map(e => ({ datum: zuDatum(e.datum), text: txt(e.text, 300) || '', offen: e.offen === true })).filter(e => e.text) : [];
   if (isObj(o.swot)) d.swot = { staerken: liste(o.swot.staerken, 12, 300, 'swot'), schwaechen: liste(o.swot.schwaechen, 12, 300, 'swot'), chancen: liste(o.swot.chancen, 12, 300, 'swot'), risiken: liste(o.swot.risiken, 12, 300, 'swot') };
-  else fehlt.push('swot');
+  else if (d.art !== 'etf') fehlt.push('swot');
   d.markt_potenzial = txt(o.markt_potenzial, 3000) || '';
-  if (!d.markt_potenzial) fehlt.push('markt_potenzial');
+  if (!d.markt_potenzial && d.art !== 'etf') fehlt.push('markt_potenzial');
   d.notizen = {};
   if (isObj(o.notizen)) {
     for (const key of Object.keys(o.notizen).slice(0, 20)) {
@@ -363,7 +363,56 @@ Gib mir als Antwort NUR ein JSON im Import-Format der Bilanz-App zurück (format
 - technik.tageskurse als Liste der letzten 300 Handelstage (datum, open, high, low, close, volume), älteste zuerst
 - swot, markt_potenzial, ereignisse, notizen (These, Katalysator, Widerlegung, Textsignal-Begründung) und quellen mit Abrufdatum
 - analyse_datum = heute; wenn der Kurs älter als 3 Handelstage ist, kurs_alter_tage entsprechend setzen
-Was du nicht findest, lässt du weg. Erfinde keine Zahlen.`;
+Was du nicht findest, lässt du weg. Erfinde keine Zahlen.
+
+Format (genau diese Feldnamen; Platzhalter ersetzen, Felder ohne Daten weglassen):
+${VORLAGE}
+Regeln: ${REGELN.join(' ')}`;
+// Vorlage des Import-Formats (JSON-FORMAT.md / Anhang A) – wird angezeigt und an den Anfrage-Prompt angehängt
+const VORLAGE = `{
+  "format": "aktienanalyse-v3",
+  "analyse_datum": "JJJJ-MM-TT",
+  "name": "Firmenname", "ticker": "TICKER", "isin": "US0000000000", "boerse": "NASDAQ",
+  "waehrung": "USD",
+  "sektor": "software | halbleiter | industrie_robotik | biotech_pharma | fruehphase | allgemein",
+  "art": "einzelaktie | etf",
+  "finanzen": {
+    "geschaeftsjahre": [2021, 2022, 2023, 2024, 2025],
+    "umsatz": [], "bruttogewinn": [], "ebit": [], "ebitda": [], "nettogewinn": [],
+    "operativer_cf": [], "capex": [], "sbc": [],
+    "bilanzsumme": [], "eigenkapital": [], "nettoverschuldung": []
+  },
+  "markt": {
+    "ev": 0, "marktkap": 0, "kurs_fuer_marktkap": 0, "beta": 0,
+    "rendite_12_1": 0, "sma200_abstand": 0, "umsatzwachstum_erwartet": 0,
+    "kgv_fwd": 0, "eps_wachstum_erwartet": 0, "verwaesserung": 0, "zinsdeckung": 0,
+    "ttm_umsatz": 0, "ttm_fcf": 0, "ttm_ebit": 0
+  },
+  "technik": {
+    "kurs": 0, "kurs_datum": "JJJJ-MM-TT", "kurs_alter_tage": 0, "rendite_benchmark_12m": 0,
+    "tageskurse": [ { "datum": "JJJJ-MM-TT", "open": 0, "high": 0, "low": 0, "close": 0, "volume": 0 } ]
+  },
+  "markt_T": 0,
+  "index": { "name": "MSCI World", "stand": 0, "datum": "JJJJ-MM-TT" },
+  "katalysator": { "eps_revision_3m": 0, "ueberraschung": 0, "kursreaktion": 0,
+                   "insider_signal": 0, "text_signal": 0, "naechste_zahlen": "JJJJ-MM-TT" },
+  "qualitative_warnsignale": [],
+  "ereignisse": [ { "datum": "JJJJ-MM-TT", "text": "…", "offen": true } ],
+  "swot": { "staerken": [], "schwaechen": [], "chancen": [], "risiken": [] },
+  "markt_potenzial": "3 bis 5 Sätze",
+  "notizen": { "These": "…", "Katalysator": "…", "Widerlegung": ["Auslöser 1", "Auslöser 2"], "Textsignal": "2–3 Sätze Begründung" },
+  "quellen": [ { "titel": "…", "url": "https://…", "abgerufen": "JJJJ-MM-TT" } ]
+}`;
+const REGELN = [
+  'finanzen: Werte in Mio. Berichtswährung, 5 Geschäftsjahre, alt → neu; fehlende Jahre als NaN oder null. Alle Listen gleich lang.',
+  'nettoverschuldung = − Netto-Cash (Nettocash also negativ). ebitda = EBIT + Abschreibungen.',
+  'markt: absolute Werte in Kurswährung (z. B. 3.8e10). Renditen und Margen als Dezimalzahl: 0.25 = 25 %.',
+  'eps_revision_3m nur unter „katalysator“, nicht unter „markt“ – sonst zählt sie doppelt.',
+  'insider_signal: −1, 0, 1 oder 2 · text_signal: −2 bis +2 (ganze Zahlen).',
+  'technik.tageskurse: mindestens 260, besser 300 Handelstage, älteste zuerst.',
+  'Datum immer als JJJJ-MM-TT. Links nur mit https://. Was fehlt, weglassen – keine Zahlen erfinden.',
+  'Mehrere Aktien auf einmal: eine Liste [ {…}, {…} ].',
+];
 async function kopiere(text, was) {
   try { await navigator.clipboard.writeText(text); api.toast(was + ' kopiert – jetzt im Claude-Projekt „Aktienanalyse“ einfügen'); }
   catch (e) {
@@ -378,11 +427,16 @@ function vImport() {
   return `<div class="narrow"><section class="hero"><div class="lab">Claude sammelt, die App rechnet</div><p class="lead">Analyse einfügen</p></section>
 <h2>1. Analyse anfordern</h2>
 <div class="ncf"><input id="aqN" class="in" maxlength="80" placeholder="Name oder Ticker, z. B. Exelixis (EXEL)" aria-label="Name oder Ticker"><button class="btn acc" data-akt="prompt">Prompt kopieren</button></div>
-${vorschl.length ? `<div class="chips" style="margin-top:10px">${vorschl.map(a => `<button class="chip" data-akt="prompt" data-n="${E(a.name + ' (' + a.ticker + ')')}">${E(a.ticker)} · ${E(api.fDE(a.analyse_datum))}</button>`).join('')}</div>` : ''}
+${vorschl.length ? `<div class="chips" style="margin-top:10px">${vorschl.map(a => `<button class="chip" data-akt="prompt" data-pn="${E(a.name + ' (' + a.ticker + ')')}">${E(a.ticker)} · ${E(api.fDE(a.analyse_datum))}</button>`).join('')}</div>` : ''}
 <p class="read">Füge den Prompt im Claude-Projekt „Aktienanalyse“ ein. Claude recherchiert und antwortet nur mit einem JSON.</p>
 <h2>2. JSON einfügen</h2>
 <textarea id="aqJ" class="in ta" rows="8" placeholder='{"format": "aktienanalyse-v3", ...} oder eine Liste [ {...}, {...} ]' aria-label="JSON der Analyse" spellcheck="false"></textarea>
 <div class="btns" style="margin-top:10px"><button class="btn acc grow" data-akt="pruefen">Prüfen und Vorschau</button><button class="btn ghost" data-akt="datei">Datei laden</button></div>
+<details class="fmt"><summary><b>So muss das JSON aussehen</b> <span class="read">Feldnamen und Regeln</span></summary>
+<ul class="hinw" style="margin:10px 0">${REGELN.map(x => `<li>${E(x)}</li>`).join('')}</ul>
+<pre class="rep">${E(VORLAGE)}</pre>
+<div class="btns" style="margin-top:8px"><button class="btn sm ghost" data-akt="vorlage">Vorlage kopieren</button></div>
+<p class="read">Diese Vorlage hängt die App beim „Prompt kopieren“ automatisch an. Pflicht sind nur ticker, finanzen (mindestens umsatz), markt und technik (Kurs oder Tageskurse). Alles andere zeigt die App, wenn es da ist.</p></details>
 <p class="read">Die App prüft alles vor dem Speichern: Aufbau, Zahlen und Wertebereiche, höchstens 5 MB, Links nur mit https://. Bei einer schon vorhandenen Aktie kommt die neue Analyse ins Logbuch, ältere bleiben erhalten.</p>
 <p class="disc">Regelbasiertes Analysewerkzeug, keine Anlageberatung.</p></div>`;
 }
@@ -436,12 +490,7 @@ function speichern(teile) {
       importiert: api.today(), eingabe, tk: p.tk };
     const i = S.aktien.findIndex(x => x.id === id);
     if (i >= 0) { S.aktien[i] = a; akt++; } else { S.aktien.push(a); neu++; }
-    const e = p.erg, k = e.technik.werte;
-    const lid = 'lb-' + fnv(id + '|' + JSON.stringify(eingabe) + '|' + (p.tk.length ? p.tk[p.tk.length - 1].join(',') : ''));
-    if (!S.analysen.some(x => x.id === lid)) S.analysen.push({
-      id: lid, aktie: id, ticker: d.ticker, name: d.name, datum: d.analyse_datum, version: AK.VERSION, art: d.art,
-      F: e.etf ? null : r2(e.F), K: e.etf || e.K == null ? null : r2(e.K), C: e.etf ? null : r2(e.C), T: r2(e.T),
-      urteil: e.urteil, kurs: k.kurs, kurs_datum: k.kurs_datum || null, waehrung: d.waehrung, index: d.index || null, quelle: 'import', erstellt: api.today() });
+    logEintrag(a, d, p.erg, 'import', fnv(id + '|' + JSON.stringify(eingabe) + '|' + (p.tk.length ? p.tk[p.tk.length - 1].join(',') : '')));
     lastId = id;
   }
   api.closeSheet();
@@ -452,6 +501,14 @@ function speichern(teile) {
   else api.setTab('aktien');
 }
 const r2 = v => (v == null ? null : Math.round(v * 100) / 100);
+// Logbuch (Abschnitt 12): Datum, Version, F, K, C, T, Urteil, Kurs – Kennung fest, damit zwei Geräte beim Sync keine Duplikate erzeugen
+function logEintrag(a, d, e, quelle, schluessel) {
+  const S = api.S, k = e.technik.werte, lid = 'lb-' + a.id + '-' + schluessel;
+  if (S.analysen.some(x => x.id === lid)) return;
+  S.analysen.push({ id: lid, aktie: a.id, ticker: a.ticker, name: a.name, datum: quelle === 'kurs' ? k.kurs_datum : d.analyse_datum, analyse_datum: d.analyse_datum,
+    version: AK.VERSION, art: d.art, F: e.etf ? null : r2(e.F), K: e.etf || e.K == null ? null : r2(e.K), C: e.etf ? null : r2(e.C), T: r2(e.T),
+    urteil: e.urteil, kurs: k.kurs, kurs_datum: k.kurs_datum || null, waehrung: d.waehrung, index: d.index || null, quelle, erstellt: api.today(), ts: Date.now() });
+}
 
 function dateiLaden() {
   const inp = document.createElement('input');
@@ -472,12 +529,13 @@ const ACT = {
   open: b => { location.hash = 'aktie/' + encodeURIComponent(b.dataset.id); },
   prompt: b => {
     const inp = document.getElementById('aqN');
-    const n = (b.dataset.n || (inp && inp.value) || '').trim();
+    const n = (b.dataset.pn || (inp && inp.value) || '').trim();
     if (!n) { if (inp) api.bad(inp); api.toast('Bitte Name oder Ticker eingeben'); return; }
     kopiere(PROMPT(n.replace(ctrl, '').slice(0, 80)), 'Prompt');
   },
   pruefen: () => { const t = document.getElementById('aqJ'); importText = t ? t.value : importText; vorschau(importText); },
   datei: () => dateiLaden(),
+  vorlage: () => kopiere(VORLAGE, 'Vorlage'),
   del: b => {
     const S = api.S, a = S.aktien.find(x => x.id === b.dataset.id);
     if (!a) return;
@@ -503,6 +561,7 @@ const TABS = {
 
 window.BilanzAktien = {
   TABS,
+  _akt: ACT,
   init(a) {
     api = a;
     document.addEventListener('click', ev => {
@@ -518,6 +577,7 @@ window.BilanzAktien = {
     if (!api) return 0;
     return api.S.aktien.filter(a => { const r = ergebnis(a); if (!r.erg) return false; const p = pruefStatus(a, r); return p.monat || p.kAlt; }).length;
   },
-  _intern: { pruefeEingabe, lesen, ergebnis, idVon },
+  _intern: { pruefeEingabe, lesen, ergebnis, idVon, fnv, kursInfo, pruefStatus, badge, uKlasse, mini, preis, zahl, pz, sc, spark, SEKTOREN,
+    PROMPT, kopiere, VORLAGE, handelstage, dTage, logEintrag, r2, istDatum, api: () => api },
 };
 })();

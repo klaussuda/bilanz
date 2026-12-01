@@ -452,6 +452,15 @@ function openSheet(title,html,mount){$('#shT').textContent=title;$('#shB').inner
 function closeSheet(){const s=$('#sheet');s.classList.remove('open');$('#scrim').classList.remove('open');s.inert=true}
 $('#scrim').onclick=closeSheet;$('#shX').onclick=closeSheet;document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();openNav(false)}else if((e.key==='n'||e.key==='N')&&ui.area!=='aktien'&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'')&&!$('#sheet').classList.contains('open')){e.preventDefault();openTx(ui.tab==='goals'&&S.goals.length?{t:'save'}:{})}});
 $('#navscrim').onclick=()=>openNav(false);
+/* ---------- Wischgesten (nur Touch): Fenster nach unten zuwischen, Menü vom linken Rand aufziehen ---------- */
+(()=>{const sh=$('#sheet');let y0=null,dy=0,t0=0;
+sh.addEventListener('touchstart',e=>{if(e.touches.length!==1||!sh.classList.contains('open'))return;const t=e.target;if(t.closest&&t.closest('input,textarea,select,.sl'))return;if(!(t.closest&&t.closest('.grab,.sh'))&&sh.scrollTop>0)return;y0=e.touches[0].clientY;dy=0;t0=Date.now()},{passive:true});
+sh.addEventListener('touchmove',e=>{if(y0==null)return;dy=Math.max(0,e.touches[0].clientY-y0);if(dy>4){sh.style.transition='none';sh.style.transform='translateY('+dy+'px)'}},{passive:true});
+const end=()=>{if(y0==null)return;const v=dy/Math.max(1,Date.now()-t0);sh.style.transition='';sh.style.transform='';if(dy>110||(dy>40&&v>0.6))closeSheet();y0=null;dy=0};
+sh.addEventListener('touchend',end);sh.addEventListener('touchcancel',end);
+let sx=null,sy=null,mode=null;
+document.addEventListener('touchstart',e=>{sx=null;if(innerWidth>=900||e.touches.length!==1||sh.classList.contains('open'))return;const t=e.touches[0],offen=$('#nav').classList.contains('open');if(!offen&&t.clientX>24)return;sx=t.clientX;sy=t.clientY;mode=offen?'zu':'auf'},{passive:true});
+document.addEventListener('touchend',e=>{if(sx==null)return;const t=e.changedTouches[0],dx=t.clientX-sx;if(Math.abs(t.clientY-sy)<70){if(mode==='auf'&&dx>60)openNav(true);else if(mode==='zu'&&dx<-60)openNav(false)}sx=null},{passive:true})})();
 function confirmBox(title,text,label,cb){openSheet(title,`<p style="margin:0 0 18px">${esc(text)}</p><div class="btns"><button class="btn danger grow" id="cOk">${esc(label)}</button><button class="btn ghost grow" id="cNo">Abbrechen</button></div>`,()=>{$('#cNo').onclick=closeSheet;$('#cOk').onclick=()=>{closeSheet();cb()}})}
 const segBind=(root,sel,fn)=>root.querySelectorAll(sel+' button').forEach(b=>b.onclick=()=>{root.querySelectorAll(sel+' button').forEach(x=>x.setAttribute('aria-pressed',x===b));fn(b.dataset.v)});
 const swatches=(cur)=>`<div class="sw" id="sw">${COLORS.map(c=>`<button type="button" data-v="${c}" style="--c:${c}" aria-label="Farbe ${c}" aria-pressed="${c===cur}"></button>`).join('')}</div>`;
