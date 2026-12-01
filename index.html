@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; font-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#120d0b" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bilanz">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Bilanz</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-bereich="start">
+<div id="app">
+<aside id="nav" class="nav" aria-label="Menü">
+<button class="brand" data-act="tab" data-tab="start" aria-label="Bilanz – zum Startbildschirm"><svg viewBox="0 0 512 512" aria-hidden="true"><defs><clipPath id="logoR"><rect width="512" height="512" rx="114"/></clipPath></defs><g clip-path="url(#logoR)"><rect width="512" height="512" fill="#141210"/><circle cx="256" cy="256" r="150" fill="none" stroke="#ff4a1c" stroke-width="56" stroke-dasharray="549.5 400" transform="rotate(104 256 256)"/><circle cx="256" cy="256" r="150" fill="none" stroke="#3b5bdb" stroke-width="56" stroke-dasharray="361 600" transform="rotate(-40 256 256)"/><polyline points="186,300 230,262 262,280 330,206" fill="none" stroke="#ffffff" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><circle cx="330" cy="206" r="16" fill="#ffffff"/></g></svg>Bilanz</button>
+<div class="seg area" role="group" aria-label="Bereich wählen"><button data-act="area" data-v="budget" aria-pressed="false">Budget</button><button data-act="area" data-v="aktien" aria-pressed="false">Aktien</button></div>
+<button data-act="tab" data-tab="start"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>Start</button>
+<div class="nb" data-nb="budget">
+<button data-act="tab" data-tab="home"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Übersicht</button>
+<button data-act="tab" data-tab="list"><svg class="i" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h9M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>Verlauf</button>
+<button data-act="tab" data-tab="goals"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Ziele</button>
+<button data-act="tab" data-tab="stats"><svg class="i" viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6M3 20h18"/></svg>Statistik</button>
+</div>
+<div class="nb" data-nb="aktien">
+<button data-act="tab" data-tab="aktien"><svg class="i" viewBox="0 0 24 24"><path d="M4 19l5-6 4 3 7-9"/><path d="M15 7h5v5"/></svg>Watchlist</button>
+<button data-act="tab" data-tab="depot"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5V12l6 6"/></svg>Depot</button>
+<button data-act="tab" data-tab="sparplaene"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16v12H4z"/><path d="M8 4v6M16 4v6M4 11h16"/></svg>Sparpläne</button>
+<button data-act="tab" data-tab="logbuch"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h11a2 2 0 0 1 2 2v16l-3-2-3 2-3-2-3 2V4a1 1 0 0 1 1-1z"/><path d="M9 8h6M9 12h6"/></svg>Logbuch</button>
+<button data-act="tab" data-tab="screening"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16l-6 7v6l-4 2v-8z"/></svg>Screening</button>
+<button data-act="tab" data-tab="import"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Analyse einfügen</button>
+</div>
+<hr>
+<button data-act="tab" data-tab="sync"><svg class="i" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/></svg>Geräte &amp; Sync</button>
+<button data-act="tab" data-tab="more"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Einstellungen</button>
+<div class="navfoot"><span id="sdot" class="sdot"></span><span id="navst"></span></div>
+</aside>
+<div class="shell">
+<header>
+<button class="ib menu" data-act="menu" aria-label="Menü" aria-expanded="false" aria-controls="nav"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+<h1 id="ttl">Bilanz</h1>
+<div id="per" class="per"></div>
+</header>
+<main id="main"></main>
+</div>
+<button class="fab" data-act="add" aria-label="Neue Buchung (Taste N)"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+</div>
+<div id="navscrim" class="scrim"></div>
+<div id="scrim" class="scrim"></div>
+<div id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="shT" inert>
+<div class="grab"></div>
+<div class="sh"><h3 id="shT"></h3><button class="ib" id="shX" aria-label="Schließen"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div id="shB"></div>
+</div>
+<div id="toast" role="status" aria-live="polite"><span id="toastT"></span><button id="toastB"></button></div>
+<input id="impFile" type="file" accept=".json,application/json" hidden>
+<input id="syncFile" type="file" hidden>
+<script src="aktien-kern.js"></script>
+<script src="aktien.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

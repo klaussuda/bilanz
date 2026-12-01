@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<!-- Eigene Regel nur für diese Testseite: Sie darf Testdateien vom EIGENEN Server lesen (connect-src 'self'),
+     nie aus dem Internet. Die App selbst (index.html) bleibt bei connect-src 'none'. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bilanz – Test Rechenkern</title>
+<style>
+:root{color-scheme:light dark;--g:#2b8a3e;--r:#c92a2a;--y:#b08900;--b:#ddd}
+@media (prefers-color-scheme:dark){:root{--b:#444}}
+body{font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;padding:16px;max-width:1100px;margin-inline:auto}
+h1{font-size:20px;margin:0 0 4px}
+.kopf{font-weight:700;padding:12px 14px;border-radius:10px;margin:12px 0;color:#fff}
+.kopf.gruen{background:var(--g)}.kopf.rot{background:var(--r)}
+summary{cursor:pointer;padding:6px 0;font-weight:600}
+summary.gruen{color:var(--g)}summary.rot{color:var(--r)}summary.gelb{color:var(--y)}
+table{border-collapse:collapse;width:100%;font-size:12.5px;margin:4px 0 12px;display:block;overflow-x:auto}
+td,th{border-bottom:1px solid var(--b);padding:3px 6px;text-align:left;vertical-align:top;word-break:break-word}
+tr.f td{background:rgba(201,42,42,.12)}tr.z td{background:rgba(176,137,0,.12)}
+#status{color:gray}
+</style>
+<script src="aktien-kern.js"></script>
+<script src="tests.js"></script>
+</head>
+<body>
+<h1>Test des Rechenkerns (aktien-kern.js)</h1>
+<p id="status">Lade Testdaten …</p>
+<p>Vergleich mit der Python-Referenz v3.0.1: Scores ±0,05 · Preise und Marken ±0,01 % · Texte von Urteil, Flags und Ausschlüssen exakt.
+Sollwerte sind auf 4 Nachkommastellen gerundet. „Zusatz“ = Bericht und KI-Prompt Zeichen für Zeichen (keine Pflicht).</p>
+<p id="wahl" hidden><label>Testdateien wählen: <input id="dateien" type="file" multiple accept=".json,.txt"></label></p>
+<div id="erg"></div>
+</body>
+</html>

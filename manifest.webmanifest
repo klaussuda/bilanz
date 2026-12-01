@@ -1,0 +1,22 @@
+{
+  "name": "Bilanz",
+  "short_name": "Bilanz",
+  "description": "Budget und Aktienanalyse – alles nur auf deinem Gerät, ohne Internet.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Budget", "short_name": "Budget", "description": "Budget-Übersicht öffnen", "url": "./#uebersicht", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Aktien", "short_name": "Aktien", "description": "Watchlist und Ranking öffnen", "url": "./#aktien", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Neue Buchung", "short_name": "Buchung", "description": "Eine Ausgabe oder Einnahme eintragen", "url": "./#neu", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] }
+  ]
+}
