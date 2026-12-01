@@ -338,24 +338,6 @@ function afterWatchlist() {
   document.querySelectorAll('[data-af]').forEach(s => { s.onchange = () => { filt[s.dataset.af] = s.value; api.render(); }; });
 }
 
-/* ================= Detail (Etappe 3: Zwischenstand, volle Grafik folgt in Etappe 4) ================= */
-function vDetail() {
-  const a = api.S.aktien.find(x => x.id === api.param);
-  if (!a) return `<div class="empty">Diese Aktie gibt es nicht (mehr). <button class="btn sm" data-act="tab" data-tab="aktien">Zur Watchlist</button></div>`;
-  const r = ergebnis(a);
-  if (!r.erg) return `<div class="narrow"><h2>${E(a.name)}</h2><div class="empty">${E(r.fehler)}</div><div class="btns" style="margin-top:14px"><button class="btn danger" data-akt="del" data-id="${E(a.id)}">Aktie entfernen</button></div></div>`;
-  const e = r.erg, ki = kursInfo(a, r);
-  const text = e.etf ? '' : AK.bericht(e);
-  return `<div class="narrow"><section class="hero"><div class="lab">${E(a.ticker)} · ${E(e.etf ? 'ETF' : SEKTOREN[r.d.sektor])}</div><p class="lead">${E(a.name)}</p>
-<div>${badge(e.urteil, true)}</div><p style="margin:10px 0 0">${E(e.handlung)}</p>
-<p class="read">Kurs ${E(preis(ki.kurs, r.d.waehrung))} vom ${ki.datum ? E(api.fDE(ki.datum)) : '–'}${ki.alt ? ' · <span class="kalt">älter als 3 Handelstage – Kurs prüfen</span>' : ''}</p></section>
-<div class="amb" style="max-width:520px">${e.etf ? mini('T', e.T) : mini('F', e.F) + mini('K', e.K) + mini('C', e.C) + mini('T', e.T)}</div>
-<h2>Bericht <small>Zwischenstand – die grafische Detailseite folgt in Etappe 4</small></h2>
-${text ? `<pre class="rep">${E(text)}</pre>` : '<div class="empty">Für ETFs gibt es keinen Fundamentalbericht.</div>'}
-<div class="btns" style="margin-top:18px"><button class="btn ghost" data-act="tab" data-tab="aktien">Zur Watchlist</button><button class="btn danger" data-akt="del" data-id="${E(a.id)}">Aktie entfernen</button></div>
-<p class="disc">Regelbasiertes Analysewerkzeug, keine Anlageberatung.</p></div>`;
-}
-
 /* ================= Import ================= */
 const PROMPT = n => `Analysiere ${n} nach dem Aktienanalyse-System v3.0.1 (Abschnitt 2, Schritte 1–5, inklusive Kurs-Protokoll 3.2, Katalysator 4.6 und qualitativer Recherche).
 Gib mir als Antwort NUR ein JSON im Import-Format der Bilanz-App zurück (format "aktienanalyse-v3"), ohne weiteren Text:
@@ -546,17 +528,9 @@ const ACT = {
   },
 };
 
-const platzhalter = (titel, text) => () =>
-  `<div class="narrow"><section class="hero"><div class="lab">Aktien</div><p class="lead">${E(titel)}</p></section>
-  <div class="empty">${E(text)}</div><p class="disc">Regelbasiertes Analysewerkzeug, keine Anlageberatung.</p></div>`;
-
+// Weitere Ansichten tragen aktien-detail.js (aktie) und aktien-mehr.js (depot, sparplaene, logbuch, screening) ein
 const TABS = {
   aktien: { title: 'Watchlist', hash: 'aktien', view: vWatchlist, after: afterWatchlist },
-  aktie: { title: 'Aktie', hash: 'aktie', view: vDetail },
-  depot: { title: 'Depot', hash: 'depot', view: () => platzhalter('Depot', 'Hier verwaltest du deine Positionen: ETF-Kern, Einzelaktien und Spekulation. (Etappe 5)')() },
-  sparplaene: { title: 'Sparpläne', hash: 'sparplaene', view: () => platzhalter('Sparpläne', 'Sparpläne erscheinen im Budget automatisch als Rücklage. (Etappe 5)')() },
-  logbuch: { title: 'Logbuch', hash: 'logbuch', view: () => platzhalter('Logbuch', api.S.analysen.length + ' Analysen gespeichert. Die Ansicht mit Verlauf folgt in Etappe 5.')() },
-  screening: { title: 'Screening', hash: 'screening', view: () => platzhalter('Screening', 'Zeilen im Format des Schnellbewerters einfügen und als Ranking ansehen. (Etappe 5)')() },
   import: { title: 'Analyse einfügen', hash: 'import', view: vImport, after: afterImport },
 };
 

@@ -1,7 +1,13 @@
-# Finanzen Tracker – deine eigene App
+# Bilanz – deine eigene Finanz-App
 
-Eine Finanz-App für Handy, Tablet und PC: Einnahmen, Ausgaben, eigene Kategorien, Budgets, Sparziele, Wunschliste, animierte Statistiken und PDF-Berichte.
-Sie läuft **unabhängig von Claude**, ist **kostenlos**, funktioniert **offline** und hält deine Daten auf deinen Geräten.
+Eine App für Handy, Tablet und PC mit zwei Bereichen:
+
+- **Budget:** Einnahmen, Ausgaben, eigene Kategorien, Budgets, Sparziele, Wunschliste, Statistiken und PDF-Berichte.
+- **Aktien:** das Aktienanalyse-System v3.0.1 – Watchlist mit Ranking, ausführliche Detailseite mit Grafiken, Depot, Sparpläne, Logbuch und Screening.
+
+Sie läuft **unabhängig von Claude**, ist **kostenlos**, funktioniert **komplett offline** und hält deine Daten auf deinen Geräten.
+
+> **Wichtig:** Der Aktien-Bereich ist ein regelbasiertes Analysewerkzeug, **keine Anlageberatung**. Ein Renditevorteil bei Einzelaktien ist nicht belegt.
 
 ---
 
@@ -9,11 +15,12 @@ Sie läuft **unabhängig von Claude**, ist **kostenlos**, funktioniert **offline
 
 **So ist die App gebaut:**
 
-- **Deine Daten bleiben auf deinen Geräten.** Es gibt keinen Server, kein Konto und keine Cloud. Gespeichert wird im Speicher des Browsers auf dem jeweiligen Gerät.
-- **Die App baut keine Verbindung ins Internet auf.** Zusätzlich blockiert eine Sicherheitsregel in `index.html` (Content-Security-Policy), dass die Seite Daten an andere Server schickt oder fremde Skripte lädt.
-- **Kein fremder Code.** Keine Bibliotheken, keine Schriftarten oder Skripte aus dem Internet, keine Werbung, kein Tracking. Auch PDFs und die Verschlüsselung macht die App mit Bordmitteln des Browsers.
-- **Keine Sicherheitsupdates nötig.** Weil nichts Fremdes drinsteckt, kann nichts veralten. Aktuell halten musst du nur Betriebssystem und Browser – das machst du sowieso.
-- **Sync ohne Server.** Für mehrere Geräte erstellt die App eine mit AES-256 verschlüsselte Datei. Die bringst du selbst aufs andere Gerät (siehe unten).
+- **Deine Daten bleiben auf deinen Geräten.** Kein Server, kein Konto, keine Cloud. Gespeichert wird im Speicher des Browsers auf dem jeweiligen Gerät.
+- **Die App baut keine Verbindung ins Internet auf** – auch nicht zu Claude. Eine Sicherheitsregel in `index.html` (Content-Security-Policy) blockiert zusätzlich jeden Versuch, Daten zu senden oder fremde Skripte zu laden.
+- **Kein fremder Code.** Keine Bibliotheken, keine Schriftarten aus dem Internet, keine Werbung, kein Tracking. PDFs, Grafiken, Verschlüsselung und alle Aktien-Berechnungen macht die App selbst.
+- **Importierte Aktien-Daten werden geprüft**, bevor sie gespeichert werden: Aufbau, Zahlen, Wertebereiche, höchstens 5 MB, Links nur mit https://. Texte darin werden nur als Text angezeigt.
+- **Keine Sicherheitsupdates nötig.** Weil nichts Fremdes drinsteckt, kann nichts veralten. Aktuell halten musst du nur Betriebssystem und Browser.
+- **Sync ohne Server.** Für mehrere Geräte erstellt die App eine mit AES-256 verschlüsselte Datei, die du selbst aufs andere Gerät bringst.
 
 **Was bleibt (ehrlich gesagt – 100 % sicher ist keine Software):**
 
@@ -22,8 +29,8 @@ Sie läuft **unabhängig von Claude**, ist **kostenlos**, funktioniert **offline
 | Jemand hat dein entsperrtes Gerät | Bildschirmsperre mit PIN oder Fingerabdruck |
 | Gerät weg oder Browserdaten gelöscht → Daten weg | Regelmäßig synchronisieren oder ein Backup machen (die App erinnert dich) |
 | Sync-Datei und Passwort landen bei jemand anderem | Langes Sync-Passwort wählen und nirgends aufschreiben, wo andere es sehen |
-| Backup-Dateien (JSON) sind **nicht** verschlüsselt | Backups nur an sicheren Orten ablegen, nicht herumschicken – zum Übertragen lieber die Sync-Datei nehmen |
-| Jemand übernimmt dein GitHub-Konto und ändert die App | Zwei-Faktor-Anmeldung bei GitHub einschalten (Schritt 1) |
+| Backup-Dateien (JSON) sind **nicht** verschlüsselt | Backups nur an sicheren Orten ablegen – zum Übertragen lieber die Sync-Datei nehmen |
+| Jemand übernimmt dein GitHub-Konto und ändert die App | Zwei-Faktor-Anmeldung bei GitHub einschalten |
 
 Der Code der App ist auf GitHub öffentlich sichtbar. Das ist kein Problem: **Dort liegen nur die Programmdateien, nie deine Daten.**
 
@@ -34,85 +41,112 @@ Der Code der App ist auf GitHub öffentlich sichtbar. Das ist kein Problem: **Do
 ### Schritt 1: Kostenloses GitHub-Konto
 1. Geh auf **github.com** und klick auf **Sign up**.
 2. Wähle einen neutralen Benutzernamen. Er steht später in der Adresse deiner App (z. B. `deinname.github.io`).
-3. Schalte die **Zwei-Faktor-Anmeldung** ein: Profilbild oben rechts › **Settings** › **Password and authentication** › **Enable two-factor authentication**. Am einfachsten mit einer Authenticator-App auf dem Handy.
+3. Schalte die **Zwei-Faktor-Anmeldung** ein: Profilbild oben rechts › **Settings** › **Password and authentication** › **Enable two-factor authentication**.
 
 ### Schritt 2: Projekt („Repository“) anlegen
 1. Oben rechts auf **+** › **New repository**.
-2. Name: `finanzen-tracker`
+2. Name: z. B. `bilanz`
 3. **Public** auswählen (für die kostenlose Veröffentlichung nötig – deine Daten liegen dort trotzdem nie).
 4. Keine weiteren Häkchen setzen. **Create repository** klicken.
 
 ### Schritt 3: Dateien hochladen
-1. Entpacke die ZIP-Datei auf deinem PC.
-2. Klick im neuen Repository auf den Link **uploading an existing file**.
-3. Zieh **alle Dateien und den Ordner `icons`** aus dem entpackten Ordner in das Browserfenster:
-   `index.html`, `style.css`, `app.js`, `sw.js`, `manifest.webmanifest`, `README.md`, `CLAUDE.md` und den Ordner `icons`.
-4. Unten auf **Commit changes** klicken.
-5. Prüfe, dass in der Dateiliste auch der Ordner `icons` mit 4 Bildern auftaucht.
+Am einfachsten mit **Claude Code** („Bitte veröffentlichen“). Von Hand geht es so:
+1. Klick im Repository auf **uploading an existing file**.
+2. Zieh diese Dateien und Ordner in das Browserfenster:
+   `index.html`, `style.css`, `app.js`, `aktien-kern.js`, `aktien.js`, `aktien-detail.js`, `aktien-mehr.js`, `sw.js`, `manifest.webmanifest`, `README.md`, `CLAUDE.md`, `tests.html`, `tests.js`, den Ordner `icons` und den Ordner `werkzeuge`.
+   **Nicht** hochladen: `aktien-referenz`, `aktien-spezifikation.md`, `icon-entwuerfe`, `finanzen-tracker-app`.
+3. Unten auf **Commit changes** klicken.
 
 ### Schritt 4: Veröffentlichen (GitHub Pages)
-1. Im Repository auf **Settings** (oben) › links **Pages**.
-2. Bei **Source**: **Deploy from a branch**. Bei **Branch**: `main` und `/ (root)` wählen › **Save**.
-3. 1–2 Minuten warten und die Seite neu laden. Oben erscheint deine Adresse, z. B.
-   `https://deinname.github.io/finanzen-tracker/`
+1. Im Repository auf **Settings** › links **Pages**.
+2. Bei **Source**: **Deploy from a branch**. Bei **Branch**: `main` und `/ (root)` › **Save**.
+3. 1–2 Minuten warten. Oben erscheint deine Adresse, z. B. `https://deinname.github.io/bilanz/`
+
+> **Neue Adresse = neuer Speicher.** Jede Internet-Adresse hat ihren eigenen Speicher im Browser. Wenn du von der alten Finanzen-App (z. B. `…/finanzen-tracker/`) zu einer neuen Adresse wechselst, sind deine Daten dort zuerst **nicht** da. Nimm sie so mit: In der alten App **Geräte & Sync › Sync-Datei erstellen** (oder **Einstellungen › Backup speichern**), in der neuen App **Sync-Datei einlesen** (bzw. **Backup wiederherstellen**). Alte Sync-Dateien und Backups liest Bilanz problemlos.
 
 ### Schritt 5: Auf deinen Geräten installieren
-Öffne die Adresse auf dem jeweiligen Gerät:
-
 - **Android (Chrome):** Menü **⋮** › **App installieren** bzw. **Zum Startbildschirm hinzufügen**.
-- **iPhone/iPad (Safari):** Teilen-Symbol (Quadrat mit Pfeil) › **Zum Home-Bildschirm**.
-- **Windows/Mac (Chrome oder Edge):** In der Adressleiste rechts auf das Installieren-Symbol klicken (Bildschirm mit Pfeil) › **Installieren**.
-- **Mac (Safari):** Menü **Ablage** › **Zum Dock hinzufügen**.
-- **Firefox:** Firefox kann Web-Apps nicht installieren. Leg ein Lesezeichen an, die App funktioniert trotzdem.
+- **iPhone/iPad (Safari):** Teilen-Symbol › **Zum Home-Bildschirm**.
+- **Windows/Mac (Chrome oder Edge):** In der Adressleiste auf das Installieren-Symbol › **Installieren**.
+- **Firefox:** kann Web-Apps nicht installieren – ein Lesezeichen geht trotzdem.
 
-Öffne die App danach **immer über das neue Icon**. Wichtig vor allem beim iPhone: Die installierte App hat einen eigenen Speicher, getrennt vom Safari-Tab.
+Öffne die App danach **immer über das neue Icon**. Langes Drücken auf das Icon zeigt Abkürzungen: **Budget**, **Aktien** und **Neue Buchung**.
 
 ### Schritt 6: Offline-Test
-Flugmodus an, App über das Icon öffnen. Sie sollte ganz normal starten. Flugmodus wieder aus.
+Flugmodus an, App über das Icon öffnen. Sie sollte ganz normal starten.
 
-### Schritt 7: Loslegen
-- Die App startet mit **Beispieldaten**. Tippe auf **Mit eigenen Daten starten**, wenn du sie nicht mehr brauchst.
-- Bedienung: Oben links öffnet **☰** das Menü (am PC ist es immer sichtbar). Der runde **+**-Knopf unten rechts trägt eine Buchung ein, am PC geht das auch mit der Taste **N**.
-- **Eigene Kategorien:** beim Eintragen direkt auf **+ Neue Kategorie** tippen, oder unter **Menü › Einstellungen** (dort auch Farbe und Monatsbudget).
-- **Budgets:** pro Kategorie entweder als fester Betrag oder in **% vom Einkommen** (z. B. Essen 20 %). Wenn du drüber bist, läuft der Balken weiter und der Teil über dem Budget wird rot. Woraus die App „Einkommen“ berechnet, stellst du unter **Einstellungen › Budget-Grundlage** ein. Zur Wahl stehen der Ø der letzten 3 Monate, die Einnahmen dieses Monats oder ein fester Betrag.
-- **Rücklagen für Sparziele:** Beim Ziel „Jeden Monat im Budget reservieren“ wählen, als Betrag oder in %. Das Geld wird von „Noch verfügbar“ abgezogen, bis du es einzahlst. In der Übersicht tippst du auf die Rücklage, um einzuzahlen.
-- **Daten aus der Claude-Version übernehmen:** In der alten Version **Mehr (Zahnrad) › Backup speichern**. In der neuen App **Menü › Einstellungen › Backup wiederherstellen** und die Datei auswählen.
+---
+
+## Bedienung
+
+- **Startbildschirm:** oben dein **Gesamtvermögen** (Konten + Sparziele + Depot) mit dem Verlauf der letzten 12 Monate, darunter zwei Kacheln für **Budget** und **Aktien**.
+- **Menü:** oben links **☰** (am PC immer sichtbar). Ganz oben wechselst du zwischen **Budget** und **Aktien**. Auf dem Handy kannst du das Menü auch vom linken Rand aufziehen.
+- **Fenster** (z. B. „Neue Buchung“) schließt du mit dem **×** oder indem du sie nach unten wischst.
+- Unter **Einstellungen › Start der App** kannst du einstellen, dass die App gleich den zuletzt genutzten Bereich öffnet.
+
+### Budget
+- Der runde **+**-Knopf trägt eine Buchung ein (am PC auch mit der Taste **N**).
+- **Budgets** pro Kategorie als fester Betrag oder in **% vom Einkommen**. Grundlage unter **Einstellungen › Budget-Grundlage**.
+- **Rücklagen für Sparziele:** beim Ziel „Jeden Monat im Budget reservieren“ wählen. Das Geld wird von „Noch verfügbar“ abgezogen, bis du es einzahlst.
+
+### Aktien: so kommt eine Analyse in die App
+Die App recherchiert nicht selbst – **Claude sammelt, die App rechnet und zeigt**:
+
+1. **Analyse anfordern:** Menü › **Analyse einfügen** › Name oder Ticker eingeben › **Prompt kopieren**.
+2. Den Prompt im **Claude-Projekt „Aktienanalyse“** einfügen. Claude antwortet nur mit einem JSON.
+3. Das JSON in der App **einfügen** (oder als Datei laden) › **Prüfen und Vorschau** › **Speichern**.
+4. Die App rechnet daraus F, K, C, T, Urteil, Einstiege, Stopp, Ziele und Kursziele – ohne Internet.
+
+Wie das JSON aussehen muss, steht in der App unter **Analyse einfügen › So muss das JSON aussehen** (mit Kopier-Knopf). Die Vorlage wird beim „Prompt kopieren“ automatisch mitgeschickt. Mehrere Aktien auf einmal gehen als Liste `[ {…}, {…} ]`.
+
+**Auf der Detailseite einer Aktie:**
+- **Kurs aktualisieren:** Ist der Kurs älter als 3 Handelstage, warnt die App. Trag den aktuellen Kurs aus deiner Broker-App ein – Technik, Marken und Urteil werden neu gerechnet.
+- **Analyse neu anfordern:** kopiert den Prompt für eine neue Analyse (z. B. für die monatliche Prüfung).
+- **KI-Prompt kopieren:** kopiert alle Ergebnisse als Text, um die Analyse mit Claude kritisch zu besprechen.
+- **PDF-Bericht** und **JSON speichern** (die JSON-Datei lässt sich wieder einlesen).
+
+**Watchlist:** alle Aktien sortiert nach dem Chancen-Score C. Die **Kaufzone** sind die besten 20 %, die **Haltezone** die besten 40 %. Hinweise erscheinen, wenn die monatliche Prüfung fällig ist oder K veraltet ist.
+
+### Depot
+Trag deine Käufe ein: Wertpapier, Kaufdatum, Stückzahl und **Kaufkurs in Euro** (wie in deiner Broker-App), dazu die Art – **ETF-Kern**, **Einzelaktie** oder **Spekulation**. Die App zeigt Wert, Gewinn/Verlust, Gewicht, die Aufteilung gegen das Ziel 75 % Kern / 25 % Einzelaktien (Spekulation höchstens 10 %) und pro Aktie Trend-Ausstieg, Teilgewinn und Nachzieh-Stopp. Für Aktien in Dollar o. Ä. trägst du einmal den **Wechselkurs** ein.
+
+### Sparpläne
+Unter **Aktien › Sparpläne** legst du z. B. deinen ETF-Sparplan an (fester Betrag oder % vom Einkommen, Ausführungstag). Die Rate erscheint im Budget automatisch als **Rücklage** und wird von „Noch verfügbar“ abgezogen. Beim **Einzahlen** fragt die App, ob der Kauf gleich im Depot verbucht werden soll – Stückzahl aus dem letzten Kurs, änderbar.
+
+### Logbuch und Screening
+- **Logbuch:** Jede Analyse und jede Kursaktualisierung wird automatisch gespeichert. Nach 12 und 36 Monaten vergleicht die App mit dem MSCI World (Indexstand aus dem JSON oder von Hand).
+- **Screening:** Zeilen im Format des Schnellbewerters einfügen › Ranking mit Farbfeldern › für die besten **Vollanalyse anfordern**.
 
 ---
 
 ## Mehrere Geräte (Sync)
 
-Die App hat keinen Server. Damit trotzdem Handy, Tablet und PC denselben Stand haben, tauschst du eine **verschlüsselte Sync-Datei** aus. Den Weg bestimmst du selbst.
+Die App hat keinen Server. Damit Handy, Tablet und PC denselben Stand haben, tauschst du eine **verschlüsselte Sync-Datei** aus – sie enthält **Budget und Aktien**.
 
-**Einmalig:** Auf jedem Gerät unter **Menü › Geräte & Sync** dasselbe **Sync-Passwort** festlegen (mindestens 8 Zeichen, am besten ein Satz oder vier zufällige Wörter).
+**Einmalig:** Auf jedem Gerät unter **Menü › Geräte & Sync** dasselbe **Sync-Passwort** festlegen (mindestens 8 Zeichen).
 
 **So synchronisierst du, z. B. vom Handy zum PC:**
-1. Handy: **Geräte & Sync › Sync-Datei erstellen** › speichern. Am besten in deinen Cloud-Ordner (Google Drive, iCloud Drive, OneDrive). Du kannst sie dir auch selbst schicken oder per USB übertragen.
-2. PC: **Geräte & Sync › Sync-Datei einlesen** › die Datei auswählen.
-3. Die App **führt beide Stände zusammen**. Neue Buchungen kommen dazu, geänderte werden aktualisiert und gelöschte entfernt. Nichts wird blind überschrieben.
-4. Damit auch das Handy die Einträge vom PC bekommt: am PC eine neue Sync-Datei erstellen und auf dem Handy einlesen. Die App bietet dir das nach dem Einlesen direkt an.
-
-**Warum ist das sicher?** Die Datei ist mit AES-256 verschlüsselt, der Schlüssel wird mit 600.000 Runden PBKDF2 aus deinem Passwort abgeleitet. Ohne Passwort ist die Datei nur Zeichensalat, auch für Google, Apple oder Microsoft. Wenn du „Passwort merken“ wählst, liegt es nur auf diesem Gerät, genau wie deine Daten selbst.
-
-**Passwort vergessen?** Einfach überall ein neues festlegen. Deine Daten auf den Geräten bleiben erhalten, nur alte Sync-Dateien lassen sich dann nicht mehr öffnen.
+1. Handy: **Geräte & Sync › Sync-Datei erstellen** › speichern, z. B. in deinem Cloud-Ordner.
+2. PC: **Geräte & Sync › Sync-Datei einlesen** › Datei auswählen.
+3. Die App **führt beide Stände zusammen**: Neues kommt dazu, Geändertes wird aktualisiert, Gelöschtes entfernt.
+4. Damit auch das Handy die Änderungen vom PC bekommt: am PC eine neue Sync-Datei erstellen und auf dem Handy einlesen.
 
 ---
 
 ## Im Alltag
 
-- **Sicherheitskopie:** Wenn du regelmäßig synchronisierst, liegen deine Daten auf mehreren Geräten – das ist schon eine gute Sicherung. Zusätzlich kannst du unter **Einstellungen › Backup speichern** eine Kopie machen. Die App erinnert dich nach 30 Tagen.
-- **Neues Gerät:** App installieren (Schritt 5), Sync-Passwort festlegen, Sync-Datei einlesen.
-- **PDF-Bericht:** unter **Statistik** (für die gewählte Woche, den Monat oder das Jahr) oder unter **Einstellungen › PDF-Bericht**.
+- **Sicherheitskopie:** **Einstellungen › Backup speichern** sichert Budget und Aktien. Die App erinnert dich nach 30 Tagen.
+- **Speicher:** Unter **Einstellungen › Daten** siehst du, wie viel Platz belegt ist (etwa 5 MB, reicht für rund 150 Aktien). Ab 4 MB warnt die App.
+- **Monatliche Prüfung:** Für jede Aktie, die älter als 30 Tage ist, eine neue Analyse anfordern (Rhythmus v3.0).
 
 ## Häufige Probleme
 
-- **Seite zeigt „404“:** Ein paar Minuten warten. Prüfen, ob `index.html` direkt im Repository liegt und nicht in einem Unterordner.
-- **Kein App-Icon (falsches Bild):** Der Ordner `icons` fehlt. Nochmal hochladen.
-- **Änderung kommt nicht an:** App ganz schließen und zweimal neu öffnen. Wenn du selbst etwas änderst, muss die Versionsnummer in `sw.js` erhöht werden.
-- **„Falsches Passwort“ beim Einlesen:** Die Datei wurde auf dem anderen Gerät mit einem anderen Sync-Passwort erstellt. Dort unter **Geräte & Sync** das gleiche Passwort festlegen und die Datei neu erstellen.
+- **Seite zeigt „404“:** Ein paar Minuten warten. Prüfen, ob `index.html` direkt im Repository liegt.
+- **Änderung kommt nicht an:** App ganz schließen und zweimal neu öffnen.
+- **„Falsches Passwort“ beim Einlesen:** Die Datei wurde mit einem anderen Sync-Passwort erstellt.
+- **„Kopieren war nicht möglich“:** Manche Browser erlauben das Kopieren nicht. Dann öffnet sich ein Fenster mit dem Text zum Markieren und Kopieren.
+- **JSON wird abgelehnt:** Die Vorschau zeigt genau, was fehlt oder falsch ist. Meist hilft es, Claude die Fehlermeldung zu zeigen.
 
-## Update einspielen oder später etwas ändern
+## Selbst etwas ändern
 
-**Neue Version von Claude bekommen?** Lade alle Dateien wie in Schritt 3 erneut hoch. Gleiche Namen werden einfach ersetzt. Danach auf jedem Gerät die App zweimal schließen und öffnen. **Deine Daten bleiben dabei erhalten.**
-
-**Selbst etwas ändern:** am einfachsten mit **Claude Code**. Öffne diesen Ordner darin und beschreib, was du willst. Claude Code liest die `CLAUDE.md` und kennt dann alle Sicherheitsregeln.
+Am einfachsten mit **Claude Code**: Ordner öffnen und beschreiben, was du willst. Claude Code liest die `CLAUDE.md` und kennt alle Sicherheitsregeln. Den Rechenkern prüft die Testseite `tests.html` (nur auf deinem PC, weil die Testdaten nicht veröffentlicht werden).
